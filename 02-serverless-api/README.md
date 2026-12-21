@@ -18,10 +18,10 @@ Docker, AWS CLI v2, `zip`, and the repo's `.venv` (see the root `requirements-de
 ## Run it
 ```bash
 # terminal 1: start the emulator (state lives in memory; Ctrl+C drops it all)
-emulator/start.sh 9400
+emulator/start.sh 9297
 
 # terminal 2, from the repo root
-source emulator/env.sh 9400
+source emulator/env.sh 9297
 02-serverless-api/deploy.sh                 # prints the API URL, saves it in .api-url
 ```
 

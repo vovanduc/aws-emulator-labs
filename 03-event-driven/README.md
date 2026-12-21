@@ -26,9 +26,9 @@ The server computes `total` from `items` (the client's `total` is ignored) and k
 You need Docker, the AWS CLI v2, `jq`, `zip` and the repo's Python venv (see the repo root). From the repo root:
 
 ```bash
-emulator/start.sh 9340                 # terminal 1: the emulator (stays in the foreground)
+emulator/start.sh 9297                 # terminal 1: the emulator (stays in the foreground)
 
-source emulator/env.sh 9340            # terminal 2: point the CLI and SDKs at it
+source emulator/env.sh 9297            # terminal 2: point the CLI and SDKs at it
 cd 03-event-driven
 ./deploy.sh                            # 8 steps, about 25 s
 ./demo.sh                              # one confirmed and one rejected order, step by step
@@ -54,7 +54,7 @@ The fix that works on the emulator: the rule writes to the queue `order-intake`,
 
 ## Three permission mistakes (`break-and-fix.sh`)
 
-All three fail silently at the point where you make the mistake; you only see a missing message or a failed execution later.
+None of the three fails at the call that creates the mistake. Cases 1 and 3 stay silent: the publish and the PutEvents call succeed, and the message never arrives. Case 2 shows up later, as a failed execution.
 
 | # | Mistake | What you see | Fix |
 |---|---------|--------------|-----|

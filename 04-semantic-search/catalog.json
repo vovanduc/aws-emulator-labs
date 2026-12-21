@@ -1,0 +1,282 @@
+[
+ {
+  "id": "trail-runners",
+  "name": "Trail running shoes",
+  "description": "Lightweight trail running shoes with a grippy lugged outsole and a rock plate for rough ground.",
+  "category": "shoes",
+  "price": 89
+ },
+ {
+  "id": "hiking-boots",
+  "name": "Waterproof hiking boots",
+  "description": "Waterproof leather boots with deep lugs and ankle support, built for wet, rough terrain.",
+  "category": "shoes",
+  "price": 140
+ },
+ {
+  "id": "canvas-sneakers",
+  "name": "Canvas sneakers",
+  "description": "Flat-soled everyday sneakers in washed canvas with a rubber toe cap.",
+  "category": "shoes",
+  "price": 45
+ },
+ {
+  "id": "leather-oxfords",
+  "name": "Leather oxford shoes",
+  "description": "Polished lace-up dress shoes in full-grain leather with a stitched sole.",
+  "category": "shoes",
+  "price": 160
+ },
+ {
+  "id": "rain-boots",
+  "name": "Rubber rain boots",
+  "description": "Knee-high rubber boots that keep feet dry in the city on stormy days.",
+  "category": "shoes",
+  "price": 55
+ },
+ {
+  "id": "slide-sandals",
+  "name": "Slide sandals",
+  "description": "Cushioned slip-on sandals for the pool, the beach and the locker room.",
+  "category": "shoes",
+  "price": 28
+ },
+ {
+  "id": "insulated-bottle",
+  "name": "Insulated steel bottle",
+  "description": "Double-wall vacuum flask, 750 ml: ice stays frozen for 24 hours and coffee stays hot for 12.",
+  "category": "kitchen",
+  "price": 25
+ },
+ {
+  "id": "pour-over-dripper",
+  "name": "Ceramic pour-over dripper",
+  "description": "Cone dripper that brews one clean cup of filter coffee at a time, with paper filters included.",
+  "category": "kitchen",
+  "price": 32
+ },
+ {
+  "id": "burr-grinder",
+  "name": "Hand burr grinder",
+  "description": "Manual grinder with steel burrs and 30 settings, from espresso fine to French press coarse.",
+  "category": "kitchen",
+  "price": 60
+ },
+ {
+  "id": "gooseneck-kettle",
+  "name": "Gooseneck kettle",
+  "description": "Electric kettle with a thin spout and temperature control for precise pouring.",
+  "category": "kitchen",
+  "price": 70
+ },
+ {
+  "id": "cast-iron-skillet",
+  "name": "Cast iron skillet",
+  "description": "Pre-seasoned 26 cm pan that goes from the stove to the oven and lasts for decades.",
+  "category": "kitchen",
+  "price": 38
+ },
+ {
+  "id": "chef-knife",
+  "name": "Chef's knife",
+  "description": "20 cm forged steel knife with a balanced handle for chopping, slicing and dicing.",
+  "category": "kitchen",
+  "price": 85
+ },
+ {
+  "id": "french-press",
+  "name": "Glass French press",
+  "description": "1 litre glass carafe with a steel plunger for full-bodied coffee.",
+  "category": "kitchen",
+  "price": 29
+ },
+ {
+  "id": "nc-headphones",
+  "name": "Noise cancelling headphones",
+  "description": "Over-ear headphones with active noise cancelling and 30 hours of battery, folding for travel.",
+  "category": "audio",
+  "price": 199
+ },
+ {
+  "id": "bt-speaker",
+  "name": "Portable Bluetooth speaker",
+  "description": "Pocket-size waterproof speaker with 12 hours of playback and strong bass.",
+  "category": "audio",
+  "price": 59
+ },
+ {
+  "id": "sport-earbuds",
+  "name": "Sport earbuds",
+  "description": "Sweatproof wireless earbuds with ear hooks that stay put during runs.",
+  "category": "audio",
+  "price": 79
+ },
+ {
+  "id": "turntable",
+  "name": "Belt-drive turntable",
+  "description": "Vinyl record player with a built-in preamp and an adjustable counterweight.",
+  "category": "audio",
+  "price": 249
+ },
+ {
+  "id": "studio-mic",
+  "name": "USB studio microphone",
+  "description": "Cardioid condenser microphone for podcasts, calls and voice recording.",
+  "category": "audio",
+  "price": 110
+ },
+ {
+  "id": "two-person-tent",
+  "name": "Two-person tent",
+  "description": "Freestanding three-season shelter that packs down to 2 kg.",
+  "category": "outdoor",
+  "price": 180
+ },
+ {
+  "id": "sleeping-bag",
+  "name": "Down sleeping bag",
+  "description": "Mummy bag rated to minus 5 degrees Celsius, with a compression sack.",
+  "category": "outdoor",
+  "price": 130
+ },
+ {
+  "id": "headlamp",
+  "name": "Rechargeable headlamp",
+  "description": "300 lumen head torch with a red night mode and a battery that lasts 40 hours.",
+  "category": "outdoor",
+  "price": 35
+ },
+ {
+  "id": "camp-stove",
+  "name": "Camping stove",
+  "description": "Single-burner gas stove that boils a litre of water in three minutes.",
+  "category": "outdoor",
+  "price": 42
+ },
+ {
+  "id": "daypack",
+  "name": "Hiking daypack",
+  "description": "22 litre pack with a ventilated back panel, hip belt and rain cover.",
+  "category": "outdoor",
+  "price": 75
+ },
+ {
+  "id": "yoga-mat",
+  "name": "Yoga mat",
+  "description": "Non-slip 6 mm mat in natural rubber with alignment lines.",
+  "category": "fitness",
+  "price": 48
+ },
+ {
+  "id": "dumbbells",
+  "name": "Adjustable dumbbells",
+  "description": "Pair of dumbbells that change from 2 to 24 kg with a dial, for home workouts.",
+  "category": "fitness",
+  "price": 290
+ },
+ {
+  "id": "jump-rope",
+  "name": "Speed jump rope",
+  "description": "Ball-bearing rope with adjustable steel cable for cardio and boxing.",
+  "category": "fitness",
+  "price": 14
+ },
+ {
+  "id": "foam-roller",
+  "name": "Foam roller",
+  "description": "Dense 45 cm roller that eases sore muscles after training.",
+  "category": "fitness",
+  "price": 22
+ },
+ {
+  "id": "running-watch",
+  "name": "GPS running watch",
+  "description": "Watch with GPS, heart rate and race-time predictions for road and trail runners.",
+  "category": "fitness",
+  "price": 220
+ },
+ {
+  "id": "standing-desk",
+  "name": "Standing desk",
+  "description": "Electric sit-stand desk with memory presets and a 120 kg lift capacity.",
+  "category": "office",
+  "price": 420
+ },
+ {
+  "id": "ergonomic-chair",
+  "name": "Ergonomic office chair",
+  "description": "Mesh-back chair with lumbar support and adjustable arms for long workdays.",
+  "category": "office",
+  "price": 310
+ },
+ {
+  "id": "mech-keyboard",
+  "name": "Mechanical keyboard",
+  "description": "Tenkeyless keyboard with hot-swappable tactile switches and PBT keycaps.",
+  "category": "office",
+  "price": 95
+ },
+ {
+  "id": "monitor-arm",
+  "name": "Monitor arm",
+  "description": "Gas-spring arm that lifts a screen off the desk and tilts it to eye level.",
+  "category": "office",
+  "price": 65
+ },
+ {
+  "id": "desk-lamp",
+  "name": "LED desk lamp",
+  "description": "Dimmable lamp with adjustable colour temperature and a USB charging port.",
+  "category": "office",
+  "price": 40
+ },
+ {
+  "id": "scented-candle",
+  "name": "Scented soy candle",
+  "description": "Hand-poured candle with cedar and vanilla notes, burns for 50 hours.",
+  "category": "home",
+  "price": 24
+ },
+ {
+  "id": "throw-blanket",
+  "name": "Wool throw blanket",
+  "description": "Heavy knitted blanket for the sofa on cold evenings.",
+  "category": "home",
+  "price": 68
+ },
+ {
+  "id": "air-purifier",
+  "name": "HEPA air purifier",
+  "description": "Quiet room purifier that filters dust, pollen and smoke from 40 square metres.",
+  "category": "home",
+  "price": 150
+ },
+ {
+  "id": "robot-vacuum",
+  "name": "Robot vacuum",
+  "description": "Self-emptying robot that maps the floor and vacuums on a schedule.",
+  "category": "home",
+  "price": 330
+ },
+ {
+  "id": "humidifier",
+  "name": "Ultrasonic humidifier",
+  "description": "Cool-mist humidifier with a 4 litre tank for dry winter air.",
+  "category": "home",
+  "price": 45
+ },
+ {
+  "id": "laptop-backpack",
+  "name": "Laptop backpack",
+  "description": "Water-resistant 25 litre backpack with a padded 16 inch laptop sleeve.",
+  "category": "bags",
+  "price": 72
+ },
+ {
+  "id": "leather-wallet",
+  "name": "Slim leather wallet",
+  "description": "Bifold wallet in vegetable-tanned leather with RFID protection.",
+  "category": "bags",
+  "price": 52
+ }
+]

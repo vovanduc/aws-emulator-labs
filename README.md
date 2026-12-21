@@ -7,6 +7,7 @@ Hands-on labs for [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/use
 | [`01-getting-started/`](01-getting-started/) | Install the emulator, point the AWS CLI and SDKs at it, run a smoke test |
 | [`02-serverless-api/`](02-serverless-api/) | Orders REST API: API Gateway HTTP API, Lambda (Python 3.12), DynamoDB |
 | [`03-event-driven/`](03-event-driven/) | The same orders flow driven by events: EventBridge, SQS, Step Functions, SNS fan-out, plus IAM mistakes made on purpose and fixed |
+| [`04-semantic-search/`](04-semantic-search/) | Semantic product search: a local embedding model, vectors and filtered queries in S3 Vectors, behind an HTTP API and Lambda; shows what Bedrock Runtime does not run |
 
 ## Start the emulator
 You need Docker, Bash, the AWS CLI v2 and curl. AWS doesn't publish a prebuilt image, so the first run builds one from [`emulator/Dockerfile`](emulator/Dockerfile) (the Dockerfile from the AWS docs).

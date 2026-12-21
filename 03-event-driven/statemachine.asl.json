@@ -1,0 +1,162 @@
+{
+  "Comment": "Order workflow: reserve stock, charge payment, then confirm or reject.",
+  "StartAt": "ExtractOrder",
+  "States": {
+    "ExtractOrder": {
+      "Type": "Pass",
+      "Comment": "The EventBridge Pipe hands over a batch (an array); the batch size is 1, so take the first record.",
+      "OutputPath": "$[0]",
+      "Next": "ReserveStock"
+    },
+    "ReserveStock": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:__REGION__:__ACCOUNT__:function:reserve-stock",
+        "Payload.$": "$"
+      },
+      "OutputPath": "$.Payload",
+      "Next": "ChargePayment",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RejectOnError"
+        }
+      ]
+    },
+    "ChargePayment": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:__REGION__:__ACCOUNT__:function:charge-payment",
+        "Payload.$": "$"
+      },
+      "OutputPath": "$.Payload",
+      "Next": "PaymentOk?",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RejectOnError"
+        }
+      ]
+    },
+    "PaymentOk?": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.paid",
+          "BooleanEquals": true,
+          "Next": "Confirm"
+        }
+      ],
+      "Default": "Reject"
+    },
+    "Confirm": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:updateItem",
+      "Parameters": {
+        "TableName": "orders",
+        "Key": {
+          "orderId": {
+            "S.$": "$.orderId"
+          }
+        },
+        "UpdateExpression": "SET #s = :s",
+        "ConditionExpression": "attribute_exists(orderId) AND #s = :pending",
+        "ExpressionAttributeNames": {
+          "#s": "status"
+        },
+        "ExpressionAttributeValues": {
+          ":s": {
+            "S": "CONFIRMED"
+          },
+          ":pending": {
+            "S": "PENDING"
+          }
+        }
+      },
+      "ResultPath": null,
+      "Next": "NotifyConfirmed",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "DynamoDB.ConditionalCheckFailedException"
+          ],
+          "Next": "AlreadyProcessed"
+        }
+      ]
+    },
+    "NotifyConfirmed": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "arn:aws:sns:__REGION__:__ACCOUNT__:order-events",
+        "Message.$": "States.Format('{\"orderId\":\"{}\",\"status\":\"CONFIRMED\"}', $.orderId)"
+      },
+      "End": true
+    },
+    "Reject": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:updateItem",
+      "Parameters": {
+        "TableName": "orders",
+        "Key": {
+          "orderId": {
+            "S.$": "$.orderId"
+          }
+        },
+        "UpdateExpression": "SET #s = :s",
+        "ConditionExpression": "attribute_exists(orderId) AND #s = :pending",
+        "ExpressionAttributeNames": {
+          "#s": "status"
+        },
+        "ExpressionAttributeValues": {
+          ":s": {
+            "S": "REJECTED"
+          },
+          ":pending": {
+            "S": "PENDING"
+          }
+        }
+      },
+      "ResultPath": null,
+      "Next": "NotifyRejected",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "DynamoDB.ConditionalCheckFailedException"
+          ],
+          "Next": "AlreadyProcessed"
+        }
+      ]
+    },
+    "NotifyRejected": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "arn:aws:sns:__REGION__:__ACCOUNT__:order-events",
+        "Message.$": "States.Format('{\"orderId\":\"{}\",\"status\":\"REJECTED\",\"reason\":\"{}\"}', $.orderId, $.reason)"
+      },
+      "End": true
+    },
+    "RejectOnError": {
+      "Type": "Pass",
+      "Comment": "A Lambda step failed: reject the order instead of leaving it PENDING.",
+      "Parameters": {
+        "orderId.$": "$.orderId",
+        "reason": "workflow step failed"
+      },
+      "Next": "Reject"
+    },
+    "AlreadyProcessed": {
+      "Type": "Succeed",
+      "Comment": "Duplicate delivery: the order already left PENDING."
+    }
+  }
+}

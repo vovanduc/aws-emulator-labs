@@ -1,0 +1,73 @@
+name: labs
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  labs:
+    runs-on: ubuntu-latest   # x86_64: use the amd64 package
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install AWS Emulator
+        run: |
+          curl -fsSLo aws-emulator.deb https://downloads.aws.com/aws-emulator/packages/aws-emulator/LTS/latest/aws-emulator_amd64.deb
+          sudo apt-get install -y ./aws-emulator.deb
+          aws-emulator -v
+
+      - name: Start AWS Emulator
+        run: nohup aws-emulator --telemetry off > emulator.log 2>&1 &
+
+      - name: Point the AWS CLI and SDKs at the emulator
+        run: |
+          {
+            echo "AWS_ENDPOINT_URL=https://127.0.0.1:9297"
+            echo "AWS_SHARED_CREDENTIALS_FILE=$HOME/.aws/emulator/9297/emulator_credentials"
+            echo "AWS_CONFIG_FILE=$HOME/.aws/emulator/9297/config"
+            echo "AWS_CA_BUNDLE=$HOME/.aws/emulator/9297/ca.pem"
+            echo "AWS_EC2_METADATA_DISABLED=true"
+            echo "AWS_DISABLE_HOST_PREFIX_INJECTION=true"
+            echo "AWS_REGION=us-east-1"
+            echo "AWS_DEFAULT_REGION=us-east-1"
+          } >> "$GITHUB_ENV"
+
+      - name: Wait for the emulator
+        run: |
+          for i in $(seq 30); do
+            curl -sf --cacert ~/.aws/emulator/9297/ca.pem https://127.0.0.1:9297/__admin/health && break
+            sleep 1
+          done
+          curl -sf --cacert ~/.aws/emulator/9297/ca.pem https://127.0.0.1:9297/__admin/health
+          # the emulator always answers as account 000000000000; anything else means we would hit real AWS
+          test "$(aws sts get-caller-identity --query Account --output text)" = 000000000000
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements-dev.txt
+
+      - name: Tools the deploy scripts use
+        run: aws --version && jq --version && zip -v | head -n 2
+
+      # Lab 02 and lab 03 both create a table "orders" and a function "orders-api", so lab 02 is removed before lab 03 starts.
+      - name: 02-serverless-api
+        if: ${{ hashFiles('02-serverless-api/deploy.sh') != '' }}
+        run: |
+          trap './destroy.sh' EXIT
+          ./deploy.sh
+          pytest tests -q
+        working-directory: 02-serverless-api
+
+      - name: 03-event-driven
+        run: |
+          trap './destroy.sh' EXIT
+          ./deploy.sh
+          pytest tests -q
+        working-directory: 03-event-driven
+
+      - name: Emulator log (on failure)
+        if: failure()
+        run: tail -n 80 emulator.log

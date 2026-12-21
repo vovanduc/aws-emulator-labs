@@ -81,6 +81,30 @@ jobs:
           pytest -q
         working-directory: 04-semantic-search
 
+      # Labs 05-07 use their own resource names, so they need no cleanup from the labs before them.
+      - name: 05-drone-geofence
+        run: |
+          trap './destroy.sh' EXIT
+          PYTHON=python ./deploy.sh
+          pytest tests -q
+        working-directory: 05-drone-geofence
+
+      - name: 06-robot-fleet-ota
+        run: |
+          trap './destroy.sh' EXIT
+          ./deploy.sh
+          pytest -q
+        working-directory: 06-robot-fleet-ota
+
+      # camera_sim.py renders the synthetic evidence clip with ffmpeg; destroy.sh waits for the Object Lock retention to expire.
+      - name: 07-evidence-pipeline
+        run: |
+          sudo apt-get install -y ffmpeg >/dev/null
+          trap './destroy.sh' EXIT
+          ./deploy.sh
+          pytest tests -q
+        working-directory: 07-evidence-pipeline
+
       - name: Emulator log (on failure)
         if: failure()
         run: tail -n 80 emulator.log

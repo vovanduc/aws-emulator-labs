@@ -1,0 +1,89 @@
+{
+  "Comment": "Human review of an operational event. The workflow waits for a person; the cost is computed only after CONFIRMED.",
+  "StartAt": "WaitForReview",
+  "States": {
+    "WaitForReview": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sqs:sendMessage.waitForTaskToken",
+      "Parameters": {
+        "QueueUrl": "__QUEUE_URL__",
+        "MessageBody": {
+          "event_id.$": "$.event_id",
+          "taskToken.$": "$$.Task.Token"
+        }
+      },
+      "ResultPath": "$.review",
+      "Next": "ReviewDecision"
+    },
+    "ReviewDecision": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.review.verification_status",
+          "StringEquals": "CONFIRMED",
+          "Next": "Settle"
+        },
+        {
+          "Variable": "$.review.verification_status",
+          "StringEquals": "REJECTED",
+          "Next": "MarkRejected"
+        }
+      ],
+      "Default": "InvalidDecision"
+    },
+    "Settle": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:__REGION__:__ACCOUNT__:function:settle-event",
+        "Payload": {
+          "event_id.$": "$.event_id",
+          "duration_seconds.$": "$.duration_seconds",
+          "affected_workers.$": "$.affected_workers"
+        }
+      },
+      "ResultPath": null,
+      "End": true
+    },
+    "MarkRejected": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:updateItem",
+      "Parameters": {
+        "TableName": "operational-events",
+        "Key": {
+          "event_id": {
+            "S.$": "$.event_id"
+          }
+        },
+        "UpdateExpression": "SET verification_status = :r",
+        "ConditionExpression": "attribute_exists(event_id) AND verification_status = :p",
+        "ExpressionAttributeValues": {
+          ":r": {
+            "S": "REJECTED"
+          },
+          ":p": {
+            "S": "PENDING"
+          }
+        }
+      },
+      "ResultPath": null,
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "DynamoDB.ConditionalCheckFailedException"
+          ],
+          "Next": "AlreadySettled"
+        }
+      ],
+      "End": true
+    },
+    "AlreadySettled": {
+      "Type": "Succeed"
+    },
+    "InvalidDecision": {
+      "Type": "Fail",
+      "Error": "InvalidReviewDecision",
+      "Cause": "The reviewer answered something other than CONFIRMED or REJECTED."
+    }
+  }
+}

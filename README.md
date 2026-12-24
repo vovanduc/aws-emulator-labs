@@ -11,6 +11,7 @@ Hands-on labs for [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/use
 | [`05-drone-geofence/`](05-drone-geofence/) | A simulated drone flies a synthetic path through a demo zone: IoT Core topic rules, an Amazon Location tracker with a geofence, EventBridge ENTER/EXIT events, Lambda, DynamoDB, SNS and SQS |
 | [`06-robot-fleet-ota/`](06-robot-fleet-ota/) | A new walking policy for five simulated robots: Device Shadow, IoT Jobs with an abort threshold, artifacts in S3 with a SHA-256 check |
 | [`07-evidence-pipeline/`](07-evidence-pipeline/) | Synthetic camera observations become one reviewed event: Kinesis, Lambda, DynamoDB transactions and Streams, S3 Object Lock, Step Functions waiting for a human |
+| [`08-payment-webhook/`](08-payment-webhook/) | Signed payment webhooks credit loyalty points: HTTP API, SQS with a dead-letter queue, Lambda partial batch response, a DynamoDB points ledger, and a race forced on purpose |
 
 ## Start the emulator
 You need Docker, Bash, the AWS CLI v2 and curl. AWS doesn't publish a prebuilt image, so the first run builds one from [`emulator/Dockerfile`](emulator/Dockerfile) (the Dockerfile from the AWS docs).

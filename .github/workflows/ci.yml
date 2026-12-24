@@ -105,6 +105,14 @@ jobs:
           pytest tests -q
         working-directory: 07-evidence-pipeline
 
+      # Most of the run is spent waiting for SQS redeliveries (visibility timeout 19 s, 3 receives).
+      - name: 08-payment-webhook
+        run: |
+          trap './destroy.sh' EXIT
+          ./deploy.sh
+          pytest tests -q
+        working-directory: 08-payment-webhook
+
       - name: Emulator log (on failure)
         if: failure()
         run: tail -n 80 emulator.log

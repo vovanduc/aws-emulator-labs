@@ -7,13 +7,19 @@ bedrock:InvokeModel in us-east-1, passed under SANDBOX_* names because env.sh dr
     SANDBOX_AWS_ACCESS_KEY_ID=... SANDBOX_AWS_SECRET_ACCESS_KEY=... SANDBOX_AWS_SESSION_TOKEN=... \
       .venv/bin/python bedrock_compare.py
 """
+import hashlib
 import json
 import os
+import statistics
+import subprocess
+import sys
 import time
 from pathlib import Path
 
 import boto3
 import certifi
+import requests
+from botocore.exceptions import ClientError
 
 import embed
 
@@ -41,14 +47,36 @@ bedrock = boto3.Session(
 ).client("bedrock-runtime", endpoint_url="https://bedrock-runtime.us-east-1.amazonaws.com", verify=certifi.where())
 s3v = boto3.client("s3vectors")  # the emulator, via env.sh
 tokens = 0
+EXPIRED = {"ExpiredTokenException", "UnrecognizedClientException", "InvalidClientTokenId"}
 
 
-def titan(text):
+def titan(text, show=False):
     global tokens
-    out = json.loads(bedrock.invoke_model(modelId=TITAN, body=json.dumps(
-        {"inputText": text, "dimensions": TITAN_DIM, "normalize": True}))["body"].read())
+    body = {"inputText": text, "dimensions": TITAN_DIM, "normalize": True}
+    try:
+        out = json.loads(bedrock.invoke_model(modelId=TITAN, body=json.dumps(body))["body"].read())
+    except ClientError as e:
+        if e.response["Error"]["Code"] in EXPIRED:
+            sys.exit(f"Bedrock: {e.response['Error']['Code']}. The temporary credentials expired or are wrong; "
+                     "get new ones (workshop: Event dashboard -> Get AWS CLI credentials) and rerun.")
+        raise
     tokens += out["inputTextTokenCount"]
+    if show:
+        print(f"sample InvokeModel {TITAN}: request {json.dumps(body)}")
+        print(f"  response keys {sorted(out)}, inputTextTokenCount {out['inputTextTokenCount']}, "
+              f"embedding length {len(out['embedding'])}, first 5 {[round(x, 5) for x in out['embedding'][:5]]}")
     return out["embedding"]
+
+
+def header():
+    here = Path(__file__).parent
+    health = requests.get(f"{os.environ['AWS_ENDPOINT_URL']}/__admin/health", verify=os.environ["AWS_CA_BUNDLE"], timeout=5)
+    rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=here, capture_output=True, text=True).stdout.strip()
+    sha = hashlib.sha256((here / "catalog.json").read_bytes()).hexdigest()[:16]
+    print(f"emulator health: {health.text.strip()[:200]}")
+    print(f"lab commit {rev} (plus local changes if any) | catalog.json sha256 {sha}… | BGE {embed.REPO}@{embed.REVISION[:8]}")
+    print(f"Titan {TITAN}, dimensions {TITAN_DIM}, normalize true | Bedrock endpoint {bedrock.meta.endpoint_url} "
+          f"| S3 Vectors endpoint {s3v.meta.endpoint_url}")
 
 
 def top3(index, vector):
@@ -72,6 +100,7 @@ def build_titan_index(items):
 
 
 def main():
+    header()
     items = json.loads((Path(__file__).parent / "catalog.json").read_text())
     build_titan_index(items)
     bge = embed.load()
@@ -80,20 +109,20 @@ def main():
     bge_ms, titan_ms = [], []
     for q, expected in QUERIES:
         t = time.perf_counter(); vb = embed.embed_query(bge, q); bge_ms.append((time.perf_counter() - t) * 1000)
-        t = time.perf_counter(); vt = titan(q); titan_ms.append((time.perf_counter() - t) * 1000)
+        t = time.perf_counter(); vt = titan(q, show=not titan_ms); titan_ms.append((time.perf_counter() - t) * 1000)
         rb, rt = top3(BGE_INDEX, vb), top3(TITAN_INDEX, vt)
         hb, ht = bool(expected & {k for k, _ in rb}), bool(expected & {k for k, _ in rt})
         hits["bge"] += hb; hits["titan"] += ht
         firsts["bge"] += rb[0][0] in expected; firsts["titan"] += rt[0][0] in expected
         print(f"\n{q!r}  expected one of {sorted(expected)}")
-        print(f"  BGE   {'hit ' if hb else 'MISS'} " + ", ".join(f"{k} {d:.3f}" for k, d in rb))
-        print(f"  Titan {'hit ' if ht else 'MISS'} " + ", ".join(f"{k} {d:.3f}" for k, d in rt))
+        print(f"  BGE   {bge_ms[-1]:4.0f} ms {'hit ' if hb else 'MISS'} " + ", ".join(f"{k} {d:.3f}" for k, d in rb))
+        print(f"  Titan {titan_ms[-1]:4.0f} ms {'hit ' if ht else 'MISS'} " + ", ".join(f"{k} {d:.3f}" for k, d in rt))
     n = len(QUERIES)
     print(f"\nhits in top 3: BGE {hits['bge']}/{n}, Titan {hits['titan']}/{n}")
     print(f"expected item ranked first: BGE {firsts['bge']}/{n}, Titan {firsts['titan']}/{n}")
     print("distances are cosine on each model's own vectors; compare ranks, not numbers across models")
-    print(f"query embedding, median: BGE {sorted(bge_ms)[n // 2]:.0f} ms (local CPU), "
-          f"Titan {sorted(titan_ms)[n // 2]:.0f} ms (us-east-1 round trip from this machine)")
+    for name, ms, where in (("BGE", bge_ms, "local CPU"), ("Titan", titan_ms, "round trip from this machine to us-east-1")):
+        print(f"query embedding {name}: median {statistics.median(ms):.0f} ms, min {min(ms):.0f}, max {max(ms):.0f} ({where})")
     print(f"Titan input tokens in total: {tokens}")
 
 

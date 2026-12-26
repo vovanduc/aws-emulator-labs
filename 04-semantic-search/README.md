@@ -77,6 +77,31 @@ The three test queries were written before the first run. No expected product's 
 
 Rank 1 is the expected product for two of the three queries, and for the first one the boots are second behind another pair of trail shoes. After the first hit the results get weak: a humidifier and a kettle for "keep my drink cold". A small model on a 40-item catalog finds the right neighbourhood, not a perfect order. The same ranking came out on an x86_64 container (Python 3.12) and on the Mac, which is why the lab can run in CI.
 
+## Real Titan embeddings (optional)
+
+`bedrock_compare.py` embeds the same catalog and 8 queries with real Amazon Titan Text Embeddings V2 and compares the ranking with BGE. Only the text to embed goes to AWS. Both sets of vectors stay in S3 Vectors on the emulator: BGE in the index `products` (384 dimensions), Titan in `products-titan` (1024). The Lambda and the HTTP API are not used here.
+
+You need the lab deployed and credentials for an AWS account that allows `bedrock:InvokeModel` on `amazon.titan-embed-text-v2:0` in `us-east-1`. One run makes 48 `InvokeModel` calls (953 input tokens), which a personal account pays for. `env.sh` drops the `AWS_*` keys so that nothing meant for the emulator reaches a real account, so copy them to `SANDBOX_*` names first:
+
+```bash
+# paste the temporary credentials (export AWS_ACCESS_KEY_ID=... and so on), then:
+export SANDBOX_AWS_ACCESS_KEY_ID="$AWS_ACCESS_KEY_ID"
+export SANDBOX_AWS_SECRET_ACCESS_KEY="$AWS_SECRET_ACCESS_KEY"
+export SANDBOX_AWS_SESSION_TOKEN="$AWS_SESSION_TOKEN"
+source ../emulator/env.sh 9297
+.venv/bin/python bedrock_compare.py
+```
+
+Measured on 2026-12-25 with emulator v1.0.1344 and this lab at commit `f8b2ef4`. The expected products were written before the first run.
+
+| | BGE small (local CPU) | Titan V2 (Bedrock, `us-east-1`) |
+|---|---|---|
+| Expected product in the top 3 | 8 of 8 | 8 of 8 |
+| Expected product ranked first | 6 of 8 | 7 of 8 |
+| Embed one query, median (min to max) | 16 ms (4 to 23) | 362 ms (357 to 388) |
+
+The Titan times are round trips from a machine in Vietnam, network included, so they are not the speed of the model. Eight queries on 40 products illustrate the difference between two rankings. They do not rank the models. Cosine distances from two models are not comparable either, only the order is.
+
 ## Emulator behavior I checked against the AWS docs
 
 `probe_edges.py` makes the calls below on a scratch bucket.
@@ -101,3 +126,4 @@ Rank 1 is the expected product for two of the three queries, and for the first o
 | `search.py` | Embed a query and call the API |
 | `tests/test_search.py` | Top 3 for three queries, category and price filters, empty result, bad input, the `GetVectors` rule |
 | `bench.py`, `bedrock_probe.py`, `probe_edges.py` | Latency, the Bedrock answers, the S3 Vectors edge cases |
+| `bedrock_compare.py` | Optional: BGE against real Titan V2 embeddings, needs AWS credentials |
